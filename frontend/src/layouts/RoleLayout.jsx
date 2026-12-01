@@ -22,7 +22,7 @@ class TabErrorBoundary extends Component {
         <div className="tab-error">
           <p className="tab-error__title">This page failed to load.</p>
           <p className="error-note">{String(this.state.error?.message ?? this.state.error)}</p>
-          <Button onClick={() => this.setState({ error: null })}>Try again</button>
+          <Button onClick={() => this.setState({ error: null })}>Try again</Button>
         </div>
       )
     }
