@@ -1,0 +1,7 @@
+.location-carousel {
+  display: flex;
+  gap: var(--space-md);
+  overflow-x: auto;
+  padding: var(--space-xs) 2px var(--space-md);
+  scroll-snap-type: x mandatory;
+}

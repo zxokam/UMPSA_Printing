@@ -1,0 +1,2 @@
+.student-upload__personal { padding-left: 0; }
+.student-upload__personal li { display: flex; flex-direction: column; gap: var(--space-xs); align-items: flex-start; }

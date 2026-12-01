@@ -1,0 +1,8 @@
+.empty-state {
+  padding: var(--space-lg);
+  border: 2px dashed var(--color-border);
+  border-radius: var(--radius);
+  text-align: center;
+  color: var(--color-muted);
+}
+.empty-state__title { margin: 0 0 var(--space-xs); font-weight: 600; }

@@ -1,0 +1,11 @@
+.login-wrap { min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: var(--space-lg); }
+.login-card {
+  width: 100%;
+  max-width: 360px;
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  padding: var(--space-xl);
+}
+.login-card__link { font-size: var(--font-size-sm); color: var(--color-primary); text-decoration: none; }

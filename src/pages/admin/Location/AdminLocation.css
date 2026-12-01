@@ -1,0 +1,4 @@
+.admin-location__card { margin-bottom: var(--space-md); }
+.admin-location__images { display: flex; gap: var(--space-lg); flex-wrap: wrap; margin-top: 10px; }
+.admin-location__images > div { flex: 1 1 220px; }
+.admin-location__images p { margin: 0 0 var(--space-sm); font-weight: 600; }

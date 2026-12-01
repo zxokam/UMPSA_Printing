@@ -1,0 +1,2 @@
+.admin-users__row { display: flex; gap: var(--space-sm); align-items: center; flex-wrap: wrap; }
+.admin-users__row strong { flex: 1; }
