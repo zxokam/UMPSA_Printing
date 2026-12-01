@@ -1,43 +1,55 @@
 # UMPSA Printing
 
-Campus printing service for UMPSA. React + Vite + Supabase, vanilla CSS, no map services.
+Campus printing service for UMPSA. React + Vite + Supabase, vanilla CSS,
+username-and-password auth, no map services.
 
-See **PROJECT_STRUCTURE.md** for the full folder map and which file controls each feature.
+## Project structure
 
-## Location images
+```
+frontend/    React app (src/, public/, index.html, vite.config.js, package.json)
+backend/     README explaining the Supabase-as-backend boundary (no custom server)
+assets/      original design resources (images, location-images, icons, fonts, logos, figma)
+database/    supabase/ (migrations, future functions) + schema/ + policies/ doc extracts
+docs/        PROJECT_STRUCTURE, SETUP_GUIDE, DATABASE_SCHEMA, USER_ROLES,
+             SKILLS_USED, DEPLOYMENT, FIGMA_GUIDE
+```
 
-Campus maps, building images, hostel layouts and pickup location illustrations are
-designed externally (Figma) by the project owner and uploaded through the website.
-The app only displays uploaded images — no map services, no coordinates, no GPS.
+Full file map and "which file controls what" table: **docs/PROJECT_STRUCTURE.md**.
 
-Until the final designs are uploaded, clearly labelled neutral placeholders are shown.
-Administrators replace placeholders via **Admin → Location** without touching source code.
+## Quick start
 
-## Setup
+```bash
+npm install       # from root (npm workspaces installs frontend/)
+cp frontend/.env.example frontend/.env   # then fill in Supabase URL + anon key
+npm run dev       # dev server
+npm run build     # production build → frontend/dist
+npm run preview   # serve the production build
+```
 
-1. Create a Supabase project.
-2. Run `supabase/migrations/001_locations_and_stations.sql` then
-   `002_role_pages_and_registration.sql` in the SQL editor (tables, RLS policies,
-   the `location-images` and `student-documents` buckets).
-3. Copy `.env.example` to `.env` and fill in the Supabase URL and anon key.
-4. `npm install && npm run dev`
+Database setup and account configuration: **docs/SETUP_GUIDE.md**.
 
-## Accounts
+## Feature map
 
-Username-and-password sign in. A username `ali` maps to the auth email
-`ali@umpsa-printing.local`; set the password for that email in Supabase Auth.
-Assign roles (`student` / `staff` / `admin`) in the `profiles` table or via
-Admin → Users. Faculty vs personal staff is `printing_stations.station_type`.
+- Student: locations → providers → pickup info; New Print (faculty upload with
+  stacked document cards + previews, or personal WhatsApp contact); Profile.
+- Faculty staff: printing queue (stacked cards, previews, downloads, status
+  updates) scoped to their station; Profile with station settings.
+- Personal staff: service info, availability, pickup details; students contact
+  them via WhatsApp Click-to-Chat (documents attached manually; no uploads,
+  no dashboard, no history).
+- Admin: statistics, location CRUD with custom images (Supabase Storage),
+  station management, staff approval/role management, user deactivation.
 
-## Storage buckets
+Roles: `student` / `staff` / `admin` in `profiles.role`; faculty vs personal
+staff is `printing_stations.station_type`. See **docs/USER_ROLES.md**.
 
-- `location-images` — public, admin-managed thumbnails and pickup images (PNG/JPEG/WebP).
-- `student-documents` — private, per-student faculty printing uploads.
+## Security
 
-Personal printing uses free WhatsApp Click-to-Chat: no document uploads, no history.
+Only the Supabase URL and anon key live in the frontend; Row Level Security is
+the real authorization layer. Never put service-role keys in frontend files.
 
 ## Development skills
 
-Project conventions live in `.agents/skills/umpsa-printing-*` (architecture, frontend,
-supabase, security, ui-design, testing). Read them before adding pages or touching
-the database.
+Project conventions live in `.agents/skills/umpsa-printing-*` (architecture,
+frontend, supabase, security, ui-design, testing). Skills actually used are
+documented in **docs/SKILLS_USED.md**.
