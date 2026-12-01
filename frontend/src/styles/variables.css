@@ -1,14 +1,14 @@
 :root {
-  /* Colours (temporary base palette — final values come from Figma) */
+  /* Colours — plain simple theme for everyday use until the Figma design */
   --color-primary: #2563EB;
   --color-primary-hover: #1D4ED8;
   --color-primary-soft: #EFF6FF;
   --color-primary-contrast: #ffffff;
-  --color-bg: #F8FAFC;
+  --color-bg: #F3F4F6;
   --color-surface: #FFFFFF;
   --color-text: #111827;
   --color-muted: #6B7280;
-  --color-border: #E5E7EB;
+  --color-border: #D1D5DB;
   --color-success: #16A34A;
   --color-success-soft: #F0FDF4;
   --color-warning: #F59E0B;
@@ -17,7 +17,7 @@
   --color-danger-soft: #FEF2F2;
 
   /* Typography */
-  --font-family: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
   --font-size-xs: 0.75rem;
   --font-size-sm: 0.875rem;
   --font-size-md: 1rem;
@@ -31,13 +31,13 @@
   --space-lg: 16px;
   --space-xl: 24px;
 
-  /* Shape */
-  --radius-card: 16px;
-  --radius-button: 10px;
-  --radius-input: 10px;
+  /* Shape — flatter and simpler */
+  --radius-card: 12px;
+  --radius-button: 8px;
+  --radius-input: 8px;
   --radius-badge: 999px;
-  --shadow-card: 0 1px 3px rgba(17, 24, 39, 0.07), 0 1px 2px rgba(17, 24, 39, 0.05);
-  --shadow-card-hover: 0 4px 12px rgba(17, 24, 39, 0.1);
+  --shadow-card: none;
+  --shadow-card-hover: none;
 
   /* Layout */
   --nav-height: 60px;
