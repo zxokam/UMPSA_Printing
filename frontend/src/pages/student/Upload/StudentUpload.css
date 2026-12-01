@@ -1,2 +1,47 @@
-.student-upload__personal { padding-left: 0; }
-.student-upload__personal li { display: flex; flex-direction: column; gap: var(--space-xs); align-items: flex-start; }
+.student-upload__section { margin-bottom: var(--space-xl); }
+.student-upload__section h2 { margin-top: 0; }
+.student-upload__prefs { display: flex; flex-direction: column; gap: var(--space-md); }
+.student-upload__pref-group > p { margin: 0 0 var(--space-xs); }
+.student-upload__copies { gap: var(--space-md); }
+.student-upload__copy-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-button);
+  background: var(--color-surface);
+  color: var(--color-text);
+  cursor: pointer;
+}
+.student-upload__copy-btn:hover { background: var(--color-bg); }
+.student-upload__copy-count { min-width: 32px; text-align: center; font-size: var(--font-size-lg); font-weight: 600; }
+.student-upload__desc { display: flex; flex-direction: column; gap: var(--space-xs); font-size: var(--font-size-sm); color: var(--color-muted); }
+.student-upload__desc textarea {
+  padding: var(--space-sm) 12px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-input);
+  font: inherit;
+  background: var(--color-surface);
+  color: var(--color-text);
+  resize: vertical;
+}
+.student-upload__provider { padding: 0; overflow: hidden; }
+.student-upload__provider--selected { border-color: var(--color-primary); box-shadow: 0 0 0 2px var(--color-primary); }
+.student-upload__provider-select {
+  display: block;
+  width: 100%;
+  padding: 0;
+  border: none;
+  background: none;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.student-upload__provider-select > .provider-card { border: none; border-radius: 0; box-shadow: none; }
+.student-upload__provider-select > .row { padding: 0 var(--space-md) var(--space-md); }
+.student-upload__summary { margin: 0 0 var(--space-md); display: flex; flex-direction: column; gap: var(--space-xs); }
+.student-upload__summary div { display: flex; gap: var(--space-sm); }
+.student-upload__summary dt { color: var(--color-muted); min-width: 110px; font-size: var(--font-size-sm); }
+.student-upload__summary dd { margin: 0; font-size: var(--font-size-sm); }

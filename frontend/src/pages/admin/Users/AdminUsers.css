@@ -1,2 +1,20 @@
-.admin-users__row { display: flex; gap: var(--space-sm); align-items: center; flex-wrap: wrap; }
-.admin-users__row strong { flex: 1; }
+.admin-users__list { display: flex; flex-direction: column; gap: var(--space-md); margin-top: var(--space-md); }
+.admin-users__head { display: flex; align-items: center; gap: var(--space-md); min-width: 0; }
+.admin-users__avatar {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: var(--color-primary-soft);
+  color: var(--color-primary);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 600;
+  flex-shrink: 0;
+}
+.admin-users__info { display: flex; flex-direction: column; flex: 1; min-width: 0; }
+.admin-users__body { display: flex; flex-direction: column; gap: var(--space-md); }
+.admin-users__body p { margin: 0; }
+.admin-users__role { flex-direction: column; font-size: var(--font-size-xs); color: var(--color-muted); }
+.admin-users__role select { min-width: 110px; }
+code { background: var(--color-bg); padding: 1px 5px; border-radius: 6px; font-size: 0.85em; }

@@ -1,10 +1,14 @@
 import { useAuth } from '../../../hooks/useAuth.js'
 import { logout } from '../../../services/authService.js'
 import { updateProfile } from '../../../services/userService.js'
+import PageHeader from '../../../components/PageHeader/PageHeader.jsx'
+import ExpandableCard from '../../../components/ExpandableCard/ExpandableCard.jsx'
 import Button from '../../../components/Button/Button.jsx'
+import Input from '../../../components/Input/Input.jsx'
+import { LogOut, KeyRound, ShieldCheck, Settings } from 'lucide-react'
 import './AdminProfile.css'
 
-// Administrator profile: account info, password management, system settings.
+// Administrator profile: account info, security and system settings notes.
 export default function AdminProfile() {
   const { profile, session } = useAuth()
   const [fullName, setFullName] = useState(profile?.full_name ?? '')
@@ -21,30 +25,40 @@ export default function AdminProfile() {
 
   return (
     <div className="page">
-      <h1>Profile</h1>
-      <dl className="pickup-details">
-        <div><dt>Username</dt><dd>{profile?.username}</dd></div>
-        <div><dt>Role</dt><dd>{profile?.role}</dd></div>
-      </dl>
-      <form onSubmit={handleSave} className="stack">
-        <label>Full name <input value={fullName} onChange={(e) => setFullName(e.target.value)} /></label>
-        <Button variant="primary" type="submit">Save</Button>
-      </form>
+      <PageHeader title="Profile" />
 
-      <h2>Security</h2>
-      <p className="empty-note">
-        Passwords are managed in Supabase Auth. Send a reset email from Supabase Studio
-        (email: <code>{profile?.username}@umpsa-printing.local</code>).
-      </p>
+      <div className="admin-profile__card card">
+        <div><dt className="admin-profile__label">Administrator</dt><dd>{profile?.full_name ?? profile?.username}</dd></div>
+        <div><dt className="admin-profile__label">Username</dt><dd>{profile?.username}</dd></div>
+        <div><dt className="admin-profile__label">Role</dt><dd>{profile?.role}</dd></div>
+      </div>
 
-      <h2>System settings</h2>
-      <p className="empty-note">
-        Location images, storage buckets and database policies are configured in Supabase.
-        See the supabase/ folder for migrations.
-      </p>
-      {message && <p className="success-note">{message}</p>}
-      {error && <p className="error-note">{error}</p>}
-      <Button onClick={logout}>Sign out</Button>
+      <ExpandableCard header={<span className="row"><Settings size={16} /> Account settings</span>}>
+        <form onSubmit={handleSave} className="stack">
+          <Input label="Full name" value={fullName} onChange={(e) => setFullName(e.target.value)} />
+          <Button variant="primary" type="submit">Save</Button>
+        </form>
+        {message && <p className="success-note">{message}</p>}
+        {error && <p className="error-note">{error}</p>}
+      </ExpandableCard>
+
+      <ExpandableCard header={<span className="row"><KeyRound size={16} /> Change password</span>}>
+        <p className="empty-note">
+          Passwords are managed in Supabase Auth. Send a reset email from Supabase Studio to{' '}
+          <code>{profile?.username}@umpsa-printing.local</code>.
+        </p>
+      </ExpandableCard>
+
+      <ExpandableCard header={<span className="row"><ShieldCheck size={16} /> Security & system settings</span>}>
+        <p className="empty-note">
+          Row Level Security policies, storage buckets and location images are configured in
+          Supabase. Database changes go through migrations in <code>database/supabase/migrations/</code>.
+        </p>
+      </ExpandableCard>
+
+      <Button onClick={logout} className="admin-profile__logout">
+        <LogOut size={16} /> Logout
+      </Button>
     </div>
   )
 }

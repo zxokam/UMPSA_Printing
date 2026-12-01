@@ -1,7 +1,7 @@
 .empty-state {
   padding: var(--space-lg);
   border: 2px dashed var(--color-border);
-  border-radius: var(--radius);
+  border-radius: var(--radius-card);
   text-align: center;
   color: var(--color-muted);
 }

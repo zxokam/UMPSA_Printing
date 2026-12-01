@@ -1,16 +1,17 @@
 .location-card {
-  flex: 0 0 220px;
+  flex: 0 0 200px;
   display: flex;
   flex-direction: column;
   gap: var(--space-sm);
   padding: 10px;
   background: var(--color-surface);
   border: 1px solid var(--color-border);
-  border-radius: var(--radius);
-  box-shadow: var(--shadow);
+  border-radius: var(--radius-card);
+  box-shadow: var(--shadow-card);
   cursor: pointer;
   font: inherit;
   text-align: left;
+  transition: border-color 0.15s ease;
 }
 .location-card--selected { border-color: var(--color-primary); box-shadow: 0 0 0 2px var(--color-primary); }
 .location-card__thumb img,
@@ -18,8 +19,8 @@
   width: 100%;
   height: 110px;
   object-fit: contain;
-  border-radius: 8px;
-  background: #eef1f6;
+  border-radius: var(--radius-input);
+  background: var(--color-bg);
 }
 .location-card__info h3 { margin: 0; font-size: var(--font-size-md); }
 .location-card__info p { margin: 2px 0 var(--space-sm); color: var(--color-muted); font-size: var(--font-size-sm); }

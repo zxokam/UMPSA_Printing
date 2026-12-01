@@ -1,72 +1,126 @@
-import { useState } from 'react'
-import { useLocations } from '../../../hooks/useLocations.js'
-import { fetchApprovedStations } from '../../../services/locationService.js'
-import { useFullscreenImage } from '../../../components/ImagePreview/ImagePreview.jsx'
-import LocationCarousel from '../../../components/LocationCarousel/LocationCarousel.jsx'
-import ProviderCard from '../../../components/ProviderCard/ProviderCard.jsx'
+import { useEffect, useMemo, useState } from 'react'
+import { useAuth } from '../../../hooks/useAuth.js'
+import { fetchMyDocuments } from '../../../services/orderService.js'
+import { signedDocumentUrl } from '../../../services/storageService.js'
+import PageHeader from '../../../components/PageHeader/PageHeader.jsx'
+import ExpandableCard from '../../../components/ExpandableCard/ExpandableCard.jsx'
+import DocumentCarousel from '../../../components/DocumentCarousel/DocumentCarousel.jsx'
+import StatusIndicator from '../../../components/StatusIndicator/StatusIndicator.jsx'
 import EmptyState from '../../../components/EmptyState/EmptyState.jsx'
+import LoadingState from '../../../components/LoadingState/LoadingState.jsx'
+import Button from '../../../components/Button/Button.jsx'
+import { FileText, Download, MapPin, FileStack } from 'lucide-react'
 import './StudentMain.css'
 
-// Student Main: pick a location, see approved providers, then the pickup info.
+const FILTERS = [
+  { key: 'all', label: 'All' },
+  { key: 'active', label: 'Active' },
+  { key: 'completed', label: 'Completed' },
+]
+const ACTIVE = ['submitted', 'printing', 'ready']
+const COMPLETED = ['collected']
+
+// Student Main: the student's faculty printing documents and history.
+// One uploaded file = one document card (the database stores per-file orders).
+// Personal WhatsApp printing is intentionally not shown here — it has no history.
 export default function StudentMain() {
-  const { locations, stationCounts, error } = useLocations()
-  const [selectedLocation, setSelectedLocation] = useState(null)
-  const [stations, setStations] = useState([])
-  const [selectedStation, setSelectedStation] = useState(null)
-  const { open, viewer } = useFullscreenImage()
+  const { session } = useAuth()
+  const [docs, setDocs] = useState(null)
+  const [error, setError] = useState('')
+  const [filter, setFilter] = useState('all')
 
-  async function handleSelectLocation(loc) {
-    setSelectedLocation(loc)
-    setSelectedStation(null)
-    setStations([])
-    try {
-      setStations(await fetchApprovedStations(loc.id))
-    } catch (e) {
-      setError(e.message)
-    }
-  }
+  useEffect(() => {
+    fetchMyDocuments(session.user.id).then(({ data, error }) => {
+      if (error) setError(error.message)
+      else setDocs(data ?? [])
+    })
+  }, [session])
 
-  function handlePickStation(station) {
-    setSelectedStation(station)
-    open(station.pickup_image_path || station.location_image_path, `Pickup location for ${station.name}`)
+  const filtered = useMemo(() => {
+    if (!docs) return []
+    if (filter === 'active') return docs.filter((d) => ACTIVE.includes(d.status))
+    if (filter === 'completed') return docs.filter((d) => COMPLETED.includes(d.status))
+    return docs
+  }, [docs, filter])
+
+  async function handleDownload(path) {
+    const url = await signedDocumentUrl(path)
+    if (url) window.open(url, '_blank', 'noopener')
+    else setError('Could not generate a download link.')
   }
 
   return (
     <div className="page">
-      <h1>Find a printing provider</h1>
-      {error && <p className="error-note">{error}</p>}
+      <PageHeader title="My documents" subtitle="Faculty printing documents and history" />
 
-      <LocationCarousel
-        locations={locations}
-        stationCounts={stationCounts}
-        selectedId={selectedLocation?.id}
-        onSelect={handleSelectLocation}
-      />
+      <div className="filter-row" role="tablist" aria-label="Filter documents">
+        {FILTERS.map((f) => (
+          <button
+            key={f.key}
+            className={`filter-chip${filter === f.key ? ' filter-chip--active' : ''}`}
+            onClick={() => setFilter(f.key)}
+          >
+            {f.label}
+          </button>
+        ))}
+      </div>
 
-      {selectedLocation && !selectedStation && (
-        <section>
-          <h2>Printing providers at {selectedLocation.name}</h2>
-          {stations.length === 0
-            ? <EmptyState title="No approved printing providers at this location yet." />
-            : stations.map((s) => (
-              <button key={s.id} className="student-main__provider" onClick={() => handlePickStation(s)}>
-                <strong>{s.name}</strong>
-                {s.approved_collection_point && <span> — {s.approved_collection_point}</span>}
-              </button>
-            ))}
-        </section>
+      {error && <p className="error-note" role="alert">{error}</p>}
+      {!docs && !error && <LoadingState />}
+      {docs?.length === 0 && (
+        <EmptyState
+          title="No documents yet."
+          hint="Use the New Print tab to submit your first faculty printing document."
+        />
+      )}
+      {docs?.length > 0 && filtered.length === 0 && (
+        <EmptyState title="Nothing in this filter." />
       )}
 
-      {selectedStation && (
-        <>
-          <section className="pickup-information">
-            <h2>Pickup information</h2>
-            <ProviderCard station={selectedStation} onPick={handlePickStation} />
-          </section>
-          <button className="button" onClick={() => setSelectedStation(null)}>← Back to providers</button>
-        </>
-      )}
-      {viewer}
+      <div className="card-grid student-main__grid">
+        {filtered.map((doc) => (
+          <ExpandableCard
+            key={doc.id}
+            className="student-main__card"
+            header={
+              <div className="student-main__card-head">
+                <div className="student-main__thumb">
+                  <FileText size={26} />
+                </div>
+                <span className="student-main__filename" title={doc.file_name}>{doc.file_name}</span>
+                <span className="student-main__meta">
+                  <MapPin size={12} /> {doc.printing_stations?.name ?? '—'}
+                </span>
+                <StatusIndicator status={doc.status} />
+              </div>
+            }
+          >
+            <div className="student-main__detail">
+              <DocumentCarousel
+                docs={[doc]}
+                renderSlide={(d) => (
+                  <div className="doc-carousel__slide-frame">
+                    <FileText size={34} />
+                    <span className="doc-carousel__filename">{d.file_name}</span>
+                  </div>
+                )}
+              />
+              <dl className="student-main__prefs">
+                <div><dt>Location</dt><dd>{doc.printing_stations?.locations?.name ?? doc.printing_stations?.name ?? '—'}</dd></div>
+                <div><dt>Status</dt><dd><StatusIndicator status={doc.status} /></dd></div>
+                <div><dt>Submitted</dt><dd>{new Date(doc.created_at).toLocaleDateString()}</dd></div>
+              </dl>
+              <p className="empty-note">
+                Printing preferences are chosen at upload time and shown to the printing
+                station; per-order preference storage is not saved in the current schema.
+              </p>
+              <Button className="button--full" onClick={() => handleDownload(doc.storage_path)}>
+                <Download size={16} /> Download
+              </Button>
+            </div>
+          </ExpandableCard>
+        ))}
+      </div>
     </div>
   )
 }

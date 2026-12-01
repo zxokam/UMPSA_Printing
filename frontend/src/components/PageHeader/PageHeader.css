@@ -1,0 +1,10 @@
+.page-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--space-md);
+  margin-bottom: var(--space-lg);
+}
+.page-header__title { margin: 0; font-size: var(--font-size-xl); }
+.page-header__subtitle { margin: 2px 0 0; color: var(--color-muted); font-size: var(--font-size-sm); }
+.page-header__actions { display: flex; gap: var(--space-sm); flex-shrink: 0; }

@@ -1,11 +1,44 @@
-.login-wrap { min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: var(--space-lg); }
+.login-wrap {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: var(--space-lg);
+  background: var(--color-bg);
+}
 .login-card {
   width: 100%;
-  max-width: 360px;
+  max-width: 400px;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-md);
+  padding: var(--space-xl);
   background: var(--color-surface);
   border: 1px solid var(--color-border);
-  border-radius: var(--radius);
-  box-shadow: var(--shadow);
-  padding: var(--space-xl);
+  border-radius: var(--radius-card);
+  box-shadow: var(--shadow-card);
 }
-.login-card__link { font-size: var(--font-size-sm); color: var(--color-primary); text-decoration: none; }
+.login-card__brand { text-align: center; margin-bottom: var(--space-sm); }
+.login-card__logo { color: var(--color-primary); }
+.login-card__brand h1 { margin: var(--space-sm) 0 0; font-size: var(--font-size-xl); }
+.login-card__tagline { margin: 2px 0 0; color: var(--color-muted); font-size: var(--font-size-sm); }
+.login-card__options { display: flex; align-items: center; justify-content: space-between; }
+.login-card__remember {
+  flex-direction: row;
+  align-items: center;
+  gap: var(--space-xs);
+  font-size: var(--font-size-sm);
+  color: var(--color-text);
+}
+.login-card__link {
+  border: none;
+  background: none;
+  padding: 0;
+  font: inherit;
+  font-size: var(--font-size-sm);
+  color: var(--color-primary);
+  cursor: pointer;
+  text-decoration: none;
+}
+.login-card__link:hover { text-decoration: underline; }
+.login-card__footer { margin: 0; text-align: center; color: var(--color-muted); font-size: var(--font-size-sm); }

@@ -1,0 +1,29 @@
+.stacked-doc-card { position: relative; }
+.stacked-doc-card__layer {
+  position: absolute;
+  left: 0;
+  right: 0;
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-card);
+}
+.stacked-doc-card__layer--1 { bottom: -6px; height: 20px; opacity: 0.8; }
+.stacked-doc-card__layer--2 { bottom: -11px; height: 20px; opacity: 0.5; }
+.stacked-doc-card__front {
+  position: relative;
+  z-index: 1;
+  margin-bottom: 12px;
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-card);
+  box-shadow: var(--shadow-card);
+}
+.stacked-doc-card__badge {
+  display: inline-block;
+  margin-top: var(--space-sm);
+  font-size: var(--font-size-xs);
+  color: var(--color-primary);
+  background: var(--color-primary-soft);
+  border-radius: var(--radius-badge);
+  padding: 2px 10px;
+}

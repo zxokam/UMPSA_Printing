@@ -1,8 +1,8 @@
 .provider-card {
   background: var(--color-surface);
   border: 1px solid var(--color-border);
-  border-radius: var(--radius);
-  box-shadow: var(--shadow);
+  border-radius: var(--radius-card);
+  box-shadow: var(--shadow-card);
   padding: var(--space-md);
 }
 .provider-card h3 { margin: 0 0 var(--space-sm); }

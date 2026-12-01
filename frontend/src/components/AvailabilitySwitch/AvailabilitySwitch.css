@@ -1,0 +1,27 @@
+.avail-switch { display: inline-flex; align-items: center; gap: var(--space-sm); cursor: pointer; }
+.avail-switch--disabled { opacity: 0.5; cursor: not-allowed; }
+.avail-switch input { position: absolute; opacity: 0; width: 0; height: 0; }
+.avail-switch__track {
+  width: 42px;
+  height: 24px;
+  border-radius: var(--radius-badge);
+  background: var(--color-border);
+  transition: background 0.15s ease;
+  flex-shrink: 0;
+  position: relative;
+}
+.avail-switch__thumb {
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: var(--color-surface);
+  box-shadow: var(--shadow-card);
+  transition: transform 0.15s ease;
+}
+.avail-switch input:checked + .avail-switch__track { background: var(--color-success); }
+.avail-switch input:checked + .avail-switch__track .avail-switch__thumb { transform: translateX(18px); }
+.avail-switch input:focus-visible + .avail-switch__track { outline: 2px solid var(--color-primary); outline-offset: 2px; }
+.avail-switch__label { font-size: var(--font-size-sm); color: var(--color-text); }

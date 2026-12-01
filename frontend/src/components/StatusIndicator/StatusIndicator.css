@@ -1,0 +1,2 @@
+/* Badge visuals are shared (see styles/global.css .badge--*). */
+.status-indicator { display: inline-flex; }

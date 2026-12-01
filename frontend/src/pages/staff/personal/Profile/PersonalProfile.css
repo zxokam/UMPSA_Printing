@@ -1,1 +1,23 @@
-/* Personal provider profile-specific styles. */
+.personal-profile__card {
+  padding: var(--space-md);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-sm);
+  margin-bottom: var(--space-md);
+}
+.personal-profile__card div { display: flex; flex-direction: column; gap: 2px; }
+.personal-profile__label { color: var(--color-muted); font-size: var(--font-size-xs); margin: 0 0 2px; }
+.personal-profile__card dd { margin: 0; font-size: var(--font-size-sm); }
+.personal-profile__card + .expandable-card,
+.expandable-card + .expandable-card { margin-bottom: var(--space-md); }
+.personal-profile__field { display: flex; flex-direction: column; gap: var(--space-xs); font-size: var(--font-size-sm); color: var(--color-muted); }
+.personal-profile__field textarea {
+  padding: var(--space-sm) 12px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-input);
+  font: inherit;
+  background: var(--color-surface);
+  color: var(--color-text);
+  resize: vertical;
+}
+.personal-profile__logout { margin-top: var(--space-lg); width: 100%; color: var(--color-danger); border-color: var(--color-danger); background: transparent; }

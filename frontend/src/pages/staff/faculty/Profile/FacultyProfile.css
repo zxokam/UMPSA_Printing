@@ -1,1 +1,22 @@
-/* Faculty profile-specific styles. */
+.faculty-profile__card {
+  padding: var(--space-md);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-sm);
+  margin-bottom: var(--space-md);
+}
+.faculty-profile__card div { display: flex; flex-direction: column; gap: 2px; }
+.faculty-profile__label { color: var(--color-muted); font-size: var(--font-size-xs); }
+.faculty-profile__card dd { margin: 0; font-size: var(--font-size-sm); }
+.faculty-profile__card + .expandable-card { margin-bottom: var(--space-md); }
+.faculty-profile__textarea-label { display: flex; flex-direction: column; gap: var(--space-xs); font-size: var(--font-size-sm); color: var(--color-muted); }
+.faculty-profile__textarea-label textarea {
+  padding: var(--space-sm) 12px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-input);
+  font: inherit;
+  background: var(--color-surface);
+  color: var(--color-text);
+  resize: vertical;
+}
+.faculty-profile__logout { margin-top: var(--space-lg); width: 100%; color: var(--color-danger); border-color: var(--color-danger); background: transparent; }

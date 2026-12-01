@@ -1,1 +1,18 @@
-/* Admin overview-specific styles. */
+.admin-main__cards {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: var(--space-md);
+}
+@media (min-width: 640px) { .admin-main__cards { grid-template-columns: repeat(4, 1fr); } }
+.admin-main__stat {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+  padding: var(--space-md);
+}
+.admin-main__stat-icon { color: var(--color-primary); }
+.admin-main__stat-value { font-size: 1.4rem; font-weight: 700; }
+.admin-main__stat-label { font-size: var(--font-size-xs); color: var(--color-muted); }
+.admin-main__pending { padding: var(--space-md); margin-bottom: var(--space-md); }
+.admin-main__pending p { margin: var(--space-xs) 0; }

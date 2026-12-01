@@ -1,1 +1,14 @@
-/* Personal provider service-info styles. */
+.personal-main__card { padding: var(--space-md); display: flex; flex-direction: column; gap: var(--space-md); }
+.personal-main__switch { padding: var(--space-sm) 0; border-top: 1px solid var(--color-border); border-bottom: 1px solid var(--color-border); }
+.personal-main__details { margin: 0; display: flex; flex-direction: column; gap: var(--space-sm); }
+.personal-main__details div { display: flex; flex-direction: column; gap: 2px; }
+.personal-main__details dt { display: flex; align-items: center; gap: 5px; color: var(--color-muted); font-size: var(--font-size-xs); }
+.personal-main__details dd { margin: 0; font-size: var(--font-size-sm); }
+.personal-main__pickup {
+  width: 100%;
+  max-height: 240px;
+  object-fit: contain;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-input);
+  background: var(--color-bg);
+}

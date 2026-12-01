@@ -1,1 +1,35 @@
-/* Faculty queue-specific styles. Cards come from DocumentCard/StackedCards. */
+.faculty-main__station { padding: var(--space-md); margin-bottom: var(--space-md); }
+.faculty-main__station .empty-note { margin: var(--space-xs) 0 0; }
+.faculty-main__list { display: flex; flex-direction: column; gap: var(--space-md); margin-top: var(--space-md); }
+.faculty-main__card-head {
+  display: flex;
+  align-items: center;
+  gap: var(--space-md);
+  min-width: 0;
+}
+.faculty-main__thumb {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  border-radius: var(--radius-input);
+  background: var(--color-bg);
+  color: var(--color-muted);
+  flex-shrink: 0;
+}
+.faculty-main__card-info { display: flex; flex-direction: column; min-width: 0; flex: 1; }
+.faculty-main__ref { font-size: var(--font-size-xs); color: var(--color-muted); }
+.faculty-main__student { font-size: var(--font-size-md); }
+.faculty-main__filename {
+  font-size: var(--font-size-sm);
+  color: var(--color-muted);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.faculty-main__detail { display: flex; flex-direction: column; gap: var(--space-md); }
+.faculty-main__reqs { margin: 0; display: flex; flex-direction: column; gap: var(--space-xs); }
+.faculty-main__reqs div { display: flex; gap: var(--space-sm); }
+.faculty-main__reqs dt { color: var(--color-muted); min-width: 90px; font-size: var(--font-size-sm); }
+.faculty-main__reqs dd { margin: 0; font-size: var(--font-size-sm); }

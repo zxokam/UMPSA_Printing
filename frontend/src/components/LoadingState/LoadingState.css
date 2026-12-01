@@ -1,0 +1,10 @@
+.loading-state {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-sm);
+  padding: var(--space-xl) 0;
+  color: var(--color-muted);
+}
+.loading-state__spinner { animation: loading-spin 0.9s linear infinite; color: var(--color-primary); }
+@keyframes loading-spin { to { transform: rotate(360deg); } }

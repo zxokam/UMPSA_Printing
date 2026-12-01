@@ -1,7 +1,11 @@
+/* Horizontally scrollable location carousel; snaps cards, no page overflow. */
 .location-carousel {
   display: flex;
   gap: var(--space-md);
   overflow-x: auto;
-  padding: var(--space-xs) 2px var(--space-md);
   scroll-snap-type: x mandatory;
+  padding: var(--space-xs) var(--space-xs) var(--space-md);
+  margin: 0 calc(-1 * var(--space-xs));
+  scrollbar-width: thin;
 }
+.location-carousel > * { scroll-snap-align: start; }

@@ -10,7 +10,7 @@ export default function DocumentCard({ doc, stacked, children }) {
         <p>
           {doc.profiles?.full_name || doc.profiles?.username} — {doc.printing_stations?.name}
         </p>
-        <span className="badge badge--available">{doc.status}</span>
+        <span className="badge badge--success">{doc.status}</span>
         {children}
       </div>
     </div>

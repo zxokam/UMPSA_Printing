@@ -18,7 +18,7 @@ export default function LocationCard({ location, stationCount, selected, onSelec
       <div className="location-card__info">
         <h3>{location.name}</h3>
         <p>{stationCount} printing provider{stationCount === 1 ? '' : 's'}</p>
-        <span className={`badge ${stationCount > 0 ? 'badge--available' : 'badge--unavailable'}`}>
+        <span className={`badge ${stationCount > 0 ? 'badge--success' : 'badge--neutral'}`}>
           {stationCount > 0 ? 'Available' : 'No providers'}
         </span>
       </div>

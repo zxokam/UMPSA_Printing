@@ -31,6 +31,16 @@ export async function updateDocumentStatus(docId, status) {
   return supabase.from('print_documents').update({ status }).eq('id', docId)
 }
 
+// The signed-in student's own faculty printing history (newest first).
+export async function fetchMyDocuments(studentId) {
+  const { data, error } = await supabase
+    .from('print_documents')
+    .select('*, printing_stations(name, locations(name))')
+    .eq('student_id', studentId)
+    .order('created_at', { ascending: false })
+  return { data, error }
+}
+
 // Stats for the admin overview.
 export async function fetchAdminStats() {
   const [loc, st, pend] = await Promise.all([

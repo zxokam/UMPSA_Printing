@@ -1,0 +1,3 @@
+.confirm-dialog p { margin: 0 0 var(--space-md); color: var(--color-text); }
+.confirm-dialog__icon { color: var(--color-warning); }
+.confirm-dialog__actions { justify-content: flex-end; }

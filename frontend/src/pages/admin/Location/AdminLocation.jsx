@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import {
   fetchAllLocations,
   saveLocation,
@@ -7,9 +7,15 @@ import {
   uploadLocationImage,
   removeLocationImage,
 } from '../../../services/locationService.js'
+import PageHeader from '../../../components/PageHeader/PageHeader.jsx'
+import ExpandableCard from '../../../components/ExpandableCard/ExpandableCard.jsx'
+import StatusIndicator from '../../../components/StatusIndicator/StatusIndicator.jsx'
 import ImageUpload from '../../../components/ImageUpload/ImageUpload.jsx'
-import ImagePreview, { FullscreenImageViewer } from '../../../components/ImagePreview/ImagePreview.jsx'
+import ImagePreview from '../../../components/ImagePreview/ImagePreview.jsx'
 import Button from '../../../components/Button/Button.jsx'
+import ConfirmationDialog from '../../../components/ConfirmationDialog/ConfirmationDialog.jsx'
+import Modal from '../../../components/Modal/Modal.jsx'
+import { Plus, Search, Printer, Store, MapPin } from 'lucide-react'
 import './AdminLocation.css'
 
 const EMPTY = {
@@ -29,13 +35,21 @@ const EMPTY = {
   is_active: true,
 }
 
-// Admin Location tab: CRUD, image upload/replace/remove/preview, printing
-// type toggles, reordering, activate/deactivate, archive, delete.
-// No Google Maps — images are manually designed (Figma) and uploaded.
+const FILTERS = [
+  { key: 'all', label: 'All' },
+  { key: 'faculty', label: 'Faculty' },
+  { key: 'personal', label: 'Personal' },
+]
+
+// Admin Location: expandable location cards with search + type filters,
+// image upload/replace/remove, printing toggles, activate/archive/delete.
+// All data lives in Supabase; no map services.
 export default function AdminLocation() {
-  const [locations, setLocations] = useState([])
-  const [editing, setEditing] = useState(EMPTY)
-  const [viewerSrc, setViewerSrc] = useState(null)
+  const [locations, setLocations] = useState(null)
+  const [query, setQuery] = useState('')
+  const [filter, setFilter] = useState('all')
+  const [editing, setEditing] = useState(null) // null | location object (modal)
+  const [deleting, setDeleting] = useState(null)
   const [error, setError] = useState('')
   const [message, setMessage] = useState('')
 
@@ -44,6 +58,18 @@ export default function AdminLocation() {
   }
 
   useEffect(refresh, [])
+
+  const filtered = useMemo(() => {
+    if (!locations) return []
+    let rows = locations
+    if (filter === 'faculty') rows = rows.filter((l) => l.faculty_printing_enabled)
+    if (filter === 'personal') rows = rows.filter((l) => l.personal_printing_enabled)
+    if (query.trim()) {
+      const q = query.trim().toLowerCase()
+      rows = rows.filter((l) => (l.name ?? '').toLowerCase().includes(q))
+    }
+    return rows
+  }, [locations, query, filter])
 
   function set(field, value) {
     setEditing((prev) => ({ ...prev, [field]: value }))
@@ -57,16 +83,16 @@ export default function AdminLocation() {
     if (error) setError(error.message)
     else {
       setMessage('Location saved.')
-      setEditing(EMPTY)
+      setEditing(null)
       refresh()
     }
   }
 
-  async function handleDelete(loc) {
-    if (!window.confirm(`Delete location "${loc.name}"? Use Archive to keep it.`)) return
-    const { error } = await deleteLocation(loc.id)
+  async function handleDeleteConfirmed() {
+    const { error } = await deleteLocation(deleting.id)
     if (error) setError(error.message)
     else refresh()
+    setDeleting(null)
   }
 
   async function toggle(loc, field) {
@@ -75,102 +101,165 @@ export default function AdminLocation() {
     else refresh()
   }
 
-  async function move(loc, direction) {
-    const delta = direction === 'up' ? -1 : 1
-    const { error } = await updateLocation(loc.id, { sort_order: loc.sort_order + delta })
-    if (error) setError(error.message)
-    else refresh()
-  }
-
-  function onImageUploaded(loc, field) {
-    return () => refresh()
-  }
-
-  return (
-    <div className="page">
-      <h1>Location management</h1>
-      {error && <p className="error-note">{error}</p>}
-      {message && <p className="success-note">{message}</p>}
-
-      <section>
-        <h2>{editing.id ? 'Edit location' : 'New location'}</h2>
-        <form onSubmit={handleSave} className="stack">
-          <label>Name <input value={editing.name} onChange={(e) => set('name', e.target.value)} required /></label>
-          <label>Description <textarea value={editing.description} onChange={(e) => set('description', e.target.value)} /></label>
-          <div className="row">
-            <label>Building / Hostel <input value={editing.building_name} onChange={(e) => set('building_name', e.target.value)} /></label>
-            <label>Block <input value={editing.hostel_block} onChange={(e) => set('hostel_block', e.target.value)} /></label>
-          </div>
-          <div className="row">
-            <label>Tower <input value={editing.tower} onChange={(e) => set('tower', e.target.value)} /></label>
-            <label>Floor <input value={editing.floor} onChange={(e) => set('floor', e.target.value)} /></label>
-          </div>
-          <label>Collection instructions <textarea value={editing.collection_instructions} onChange={(e) => set('collection_instructions', e.target.value)} /></label>
-          <div className="row">
-            <label><input type="checkbox" checked={editing.faculty_printing_enabled} onChange={(e) => set('faculty_printing_enabled', e.target.checked)} /> Faculty printing</label>
-            <label><input type="checkbox" checked={editing.personal_printing_enabled} onChange={(e) => set('personal_printing_enabled', e.target.checked)} /> Personal printing</label>
-            <label><input type="checkbox" checked={editing.is_active} onChange={(e) => set('is_active', e.target.checked)} /> Active</label>
-          </div>
-          <div className="row">
-            <Button variant="primary" type="submit">Save location</Button>
-            {editing.id && <Button type="button" onClick={() => setEditing(EMPTY)}>Cancel</Button>}
-          </div>
-        </form>
-      </section>
-
-      <section>
-        <h2>All locations</h2>
-        {locations.map((loc) => (
-          <div key={loc.id} className="provider-card admin-location__card">
-            <div className="row row--between">
-              <strong>{loc.name}</strong>
-              <span className={`badge ${loc.is_active ? 'badge--available' : 'badge--unavailable'}`}>
-                {loc.is_active ? 'Active' : 'Inactive'}
-              </span>
-            </div>
-            <p>{loc.description}</p>
-            <div className="row">
-              <Button onClick={() => setEditing(loc)}>Edit</Button>
-              <Button onClick={() => move(loc, 'up')}>↑</Button>
-              <Button onClick={() => move(loc, 'down')}>↓</Button>
-              <Button onClick={() => toggle(loc, 'is_active')}>{loc.is_active ? 'Deactivate' : 'Activate'}</Button>
-              <Button onClick={() => toggle(loc, 'is_archived')}>{loc.is_archived ? 'Unarchive' : 'Archive'}</Button>
-              <Button variant="danger" onClick={() => handleDelete(loc)}>Delete</Button>
-            </div>
-            <div className="admin-location__images">
-              <div>
-                <p>Thumbnail</p>
-                <ImagePreview path={loc.thumbnail_path} alt="Thumbnail" onTap={() => setViewerSrc(loc.thumbnail_path)} />
-                <ImageUpload
-                  path={`${loc.id}/thumbnail.png`}
-                  label="Upload / replace thumbnail"
-                  onUploaded={onImageUploaded(loc, 'thumbnail_path')}
-                  onError={setError}
-                />
-                {loc.thumbnail_path && <Button onClick={() => removeImage(loc, 'thumbnail_path')}>Remove thumbnail</Button>}
-              </div>
-              <div>
-                <p>Pickup location image</p>
-                <ImagePreview path={loc.location_image_path} alt="Pickup image" onTap={() => setViewerSrc(loc.location_image_path)} />
-                <ImageUpload
-                  path={`${loc.id}/location_image.png`}
-                  label="Upload / replace pickup image"
-                  onUploaded={onImageUploaded(loc, 'location_image_path')}
-                  onError={setError}
-                />
-                {loc.location_image_path && <Button onClick={() => removeImage(loc, 'location_image_path')}>Remove image</Button>}
-              </div>
-            </div>
-          </div>
-        ))}
-      </section>
-      <FullscreenImageViewer src={viewerSrc} alt="Location image" onClose={() => setViewerSrc(null)} />
-    </div>
-  )
-
   async function removeImage(loc, field) {
     const { error } = await removeLocationImage(loc.id, field, loc[field])
     if (error) setError(error.message)
     else refresh()
   }
+
+  return (
+    <div className="page">
+      <PageHeader
+        title="Locations"
+        actions={
+          <Button variant="primary" className="button--sm" onClick={() => setEditing({ ...EMPTY })}>
+            <Plus size={14} /> Add Location
+          </Button>
+        }
+      />
+      {error && <p className="error-note" role="alert">{error}</p>}
+      {message && <p className="success-note">{message}</p>}
+
+      <div className="admin-location__toolbar">
+        <div className="admin-location__search">
+          <Search size={16} />
+          <input
+            value={query}
+            onChange={(e) => setQuery(e.target.value)}
+            placeholder="Search locations…"
+            aria-label="Search locations"
+          />
+        </div>
+        <div className="filter-row">
+          {FILTERS.map((f) => (
+            <button
+              key={f.key}
+              className={`filter-chip${filter === f.key ? ' filter-chip--active' : ''}`}
+              onClick={() => setFilter(f.key)}
+            >
+              {f.label}
+            </button>
+          ))}
+        </div>
+      </div>
+
+      {!locations && <p className="empty-note">Loading locations…</p>}
+      {locations?.length === 0 && <p className="empty-note">No locations yet. Add the first one.</p>}
+
+      <div className="admin-location__list">
+        {filtered.map((loc) => (
+          <ExpandableCard
+            key={loc.id}
+            header={
+              <div className="admin-location__head">
+                <div className="admin-location__thumb">
+                  <ImagePreview path={loc.thumbnail_path} alt={`${loc.name} thumbnail`} />
+                </div>
+                <div className="admin-location__info">
+                  <strong>{loc.name}</strong>
+                  <span className="row admin-location__types">
+                    {loc.faculty_printing_enabled && <span className="row admin-location__type"><Printer size={12} /> Faculty</span>}
+                    {loc.personal_printing_enabled && <span className="row admin-location__type"><Store size={12} /> Personal</span>}
+                    {loc.is_archived && <span className="badge badge--neutral">Archived</span>}
+                  </span>
+                  <span className="empty-note"><MapPin size={12} /> {loc.building_name || '—'}</span>
+                </div>
+                <StatusIndicator status={loc.is_active ? 'active' : 'inactive'} />
+              </div>
+            }
+          >
+            <div className="admin-location__body">
+              <div className="row">
+                <Button className="button--sm" onClick={() => setEditing({ ...loc })}>Edit location</Button>
+                <Button className="button--sm" onClick={() => toggle(loc, 'is_active')}>
+                  {loc.is_active ? 'Deactivate' : 'Activate'}
+                </Button>
+                <Button className="button--sm" onClick={() => toggle(loc, 'is_archived')}>
+                  {loc.is_archived ? 'Unarchive' : 'Archive'}
+                </Button>
+                <Button className="button--sm" variant="danger" onClick={() => setDeleting(loc)}>Delete</Button>
+              </div>
+
+              <div className="admin-location__images">
+                <div>
+                  <p className="personal-profile__label">Thumbnail</p>
+                  <ImagePreview path={loc.thumbnail_path} alt="Thumbnail" />
+                  <ImageUpload
+                    path={`${loc.id}/thumbnail.png`}
+                    label="Upload thumbnail"
+                    onUploaded={refresh}
+                    onError={setError}
+                  />
+                  {loc.thumbnail_path && (
+                    <Button className="button--sm" onClick={() => removeImage(loc, 'thumbnail_path')}>Remove thumbnail</Button>
+                  )}
+                </div>
+                <div>
+                  <p className="personal-profile__label">Pickup location image</p>
+                  <ImagePreview path={loc.location_image_path} alt="Pickup image" />
+                  <ImageUpload
+                    path={`${loc.id}/location_image.png`}
+                    label="Upload pickup image"
+                    onUploaded={refresh}
+                    onError={setError}
+                  />
+                  {loc.location_image_path && (
+                    <Button className="button--sm" onClick={() => removeImage(loc, 'location_image_path')}>Remove image</Button>
+                  )}
+                </div>
+              </div>
+
+              <div className="row">
+                <Button className="button--sm" onClick={() => toggle(loc, 'faculty_printing_enabled')}>
+                  Faculty printing: {loc.faculty_printing_enabled ? 'on' : 'off'}
+                </Button>
+                <Button className="button--sm" onClick={() => toggle(loc, 'personal_printing_enabled')}>
+                  Personal printing: {loc.personal_printing_enabled ? 'on' : 'off'}
+                </Button>
+              </div>
+              <p className="empty-note">
+                Printing stations are managed from each station's profile or the Users tab;
+                per-location station management UI arrives with the station admin screen.
+              </p>
+            </div>
+          </ExpandableCard>
+        ))}
+      </div>
+
+      {editing && (
+        <Modal title={editing.id ? 'Edit location' : 'New location'} onClose={() => setEditing(null)}>
+          <form onSubmit={handleSave} className="stack">
+            <label>Name <input value={editing.name} onChange={(e) => set('name', e.target.value)} required /></label>
+            <label>Description <textarea rows={2} value={editing.description ?? ''} onChange={(e) => set('description', e.target.value)} /></label>
+            <label>Building / Hostel <input value={editing.building_name ?? ''} onChange={(e) => set('building_name', e.target.value)} /></label>
+            <div className="row">
+              <label>Block <input value={editing.hostel_block ?? ''} onChange={(e) => set('hostel_block', e.target.value)} /></label>
+              <label>Tower <input value={editing.tower ?? ''} onChange={(e) => set('tower', e.target.value)} /></label>
+              <label>Floor <input value={editing.floor ?? ''} onChange={(e) => set('floor', e.target.value)} /></label>
+            </div>
+            <label>Collection instructions <textarea rows={3} value={editing.collection_instructions ?? ''} onChange={(e) => set('collection_instructions', e.target.value)} /></label>
+            <div className="row">
+              <label><input type="checkbox" checked={!!editing.faculty_printing_enabled} onChange={(e) => set('faculty_printing_enabled', e.target.checked)} /> Faculty printing</label>
+              <label><input type="checkbox" checked={!!editing.personal_printing_enabled} onChange={(e) => set('personal_printing_enabled', e.target.checked)} /> Personal printing</label>
+              <label><input type="checkbox" checked={!!editing.is_active} onChange={(e) => set('is_active', e.target.checked)} /> Active</label>
+            </div>
+            <div className="row" style={{ justifyContent: 'flex-end' }}>
+              <Button type="button" onClick={() => setEditing(null)}>Cancel</Button>
+              <Button variant="primary" type="submit">Save location</Button>
+            </div>
+          </form>
+        </Modal>
+      )}
+
+      <ConfirmationDialog
+        open={deleting !== null}
+        title="Delete location"
+        message={`Delete "${deleting?.name}" permanently? Use Archive instead to keep it.`}
+        confirmLabel="Delete"
+        danger
+        onCancel={() => setDeleting(null)}
+        onConfirm={handleDeleteConfirmed}
+      />
+    </div>
+  )
 }
