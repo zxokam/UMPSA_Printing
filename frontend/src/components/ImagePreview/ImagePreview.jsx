@@ -1,11 +1,14 @@
 import { useState, useEffect } from 'react'
 import { locationImageUrl } from '../../services/supabase.js'
+import { assets } from '../../assets/assets.js'
 import './ImagePreview.css'
 
-// Neutral dashed placeholder while the project owner prepares Figma designs.
+// Neutral placeholder while the project owner prepares Figma designs.
+// Uses the replaceable placeholder image from src/assets/placeholders/.
 export function ImagePlaceholder({ label = 'Location image placeholder' }) {
   return (
     <div className="img-placeholder" role="img" aria-label={label}>
+      <img src={assets.imagePlaceholder} alt="" className="img-placeholder__img" />
       <span>{label}</span>
       <small>Upload via Admin → Location</small>
     </div>

@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { login } from '../../../services/authService.js'
 import Button from '../../../components/Button/Button.jsx'
 import Input from '../../../components/Input/Input.jsx'
-import { Printer } from 'lucide-react'
+import { assets } from '../../../assets/assets.js'
 import './Login.css'
 
 // Username-and-password sign in (username maps to username@umpsa-printing.local).
@@ -26,9 +26,7 @@ export default function Login({ onRegister, onForgotPassword }) {
     <div className="login-wrap">
       <form onSubmit={handleSubmit} className="login-card">
         <div className="login-card__brand">
-          <Printer size={28} className="login-card__logo" />
-          <h1>UMPSA Printing</h1>
-          <p className="login-card__tagline">Campus printing service</p>
+          <img src={assets.umpsaLogo} alt="UMPSA Printing logo" className="login-card__logo-img" />
         </div>
 
         <Input

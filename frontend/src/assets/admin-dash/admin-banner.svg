@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 160" role="img" aria-label="Admin dashboard banner placeholder">
+  <!-- Replace with your own admin dashboard banner. Keep the filename admin-banner.svg. -->
+  <rect width="640" height="160" rx="12" fill="#EFF6FF"/>
+  <rect x="32" y="36" width="200" height="18" rx="4" fill="#93C5FD"/>
+  <rect x="32" y="66" width="320" height="12" rx="3" fill="#BFDBFE"/>
+  <circle cx="490" cy="80" r="40" fill="#2563EB"/>
+  <circle cx="478" cy="72" r="10" fill="#EFF6FF"/>
+  <rect x="484" y="84" width="24" height="10" rx="3" fill="#EFF6FF"/>
+</svg>

@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 48" role="img" aria-label="UMPSA Printing logo">
+  <!-- Replace with your own logo. Keep the filename umpsa-logo.svg. -->
+  <g>
+    <rect x="4" y="8" width="40" height="26" rx="4" fill="#2563EB"/>
+    <rect x="10" y="2" width="28" height="10" rx="2" fill="#93C5FD"/>
+    <rect x="12" y="20" width="24" height="12" rx="2" fill="#EFF6FF"/>
+    <rect x="30" y="24" width="8" height="6" rx="1" fill="#2563EB"/>
+    <text x="56" y="24" font-family="system-ui, sans-serif" font-size="18" font-weight="700" fill="#111827">UMPSA Printing</text>
+    <text x="56" y="38" font-family="system-ui, sans-serif" font-size="11" fill="#6B7280">Campus printing service</text>
+  </g>
+</svg>

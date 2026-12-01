@@ -42,3 +42,6 @@
 }
 .login-card__link:hover { text-decoration: underline; }
 .login-card__footer { margin: 0; text-align: center; color: var(--color-muted); font-size: var(--font-size-sm); }
+
+/* Replaceable logo image from src/assets/branding/umpsa-logo.svg */
+.login-card__logo-img { width: 200px; max-width: 100%; height: auto; }

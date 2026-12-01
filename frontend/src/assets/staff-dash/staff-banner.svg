@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 160" role="img" aria-label="Staff dashboard banner placeholder">
+  <!-- Replace with your own staff dashboard banner. Keep the filename staff-banner.svg. -->
+  <rect width="640" height="160" rx="12" fill="#EFF6FF"/>
+  <rect x="32" y="36" width="200" height="18" rx="4" fill="#93C5FD"/>
+  <rect x="32" y="66" width="320" height="12" rx="3" fill="#BFDBFE"/>
+  <rect x="450" y="40" width="70" height="80" rx="8" fill="#2563EB"/>
+  <rect x="464" y="58" width="42" height="44" rx="3" fill="#EFF6FF"/>
+</svg>

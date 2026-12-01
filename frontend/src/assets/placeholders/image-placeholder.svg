@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 150" role="img" aria-label="Image placeholder">
+  <!-- Generic image placeholder used where no upload exists yet. Keep the filename image-placeholder.svg. -->
+  <rect width="200" height="150" rx="8" fill="#F9FAFB" stroke="#D1D5DB" stroke-dasharray="6 4"/>
+  <rect x="70" y="45" width="60" height="45" rx="4" fill="#E5E7EB"/>
+  <circle cx="88" cy="60" r="7" fill="#93C5FD"/>
+  <path d="M72 88 L92 68 L108 84 L122 74 L128 88 Z" fill="#BFDBFE"/>
+</svg>
