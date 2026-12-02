@@ -31,8 +31,14 @@ export function AuthProvider({ children }) {
     return () => { cancelled = true }
   }, [session])
 
+  async function refreshProfile() {
+    if (!session?.user) return
+    const data = await fetchProfile(session.user.id)
+    setProfile(data)
+  }
+
   return (
-    <AuthContext.Provider value={{ session, profile, loading }}>
+    <AuthContext.Provider value={{ session, profile, loading, refreshProfile }}>
       {children}
     </AuthContext.Provider>
   )

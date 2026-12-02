@@ -1,18 +1,20 @@
 import { useState } from 'react'
 import { supabase } from '../../../services/supabase.js'
+import { usernameToEmail } from '../Login/loginEmail.js'
 import Button from '../../../components/Button/Button.jsx'
 import Input from '../../../components/Input/Input.jsx'
 import './Register.css'
 
-// Registration request: creates a pending registration_requests row that an
-// administrator approves. The admin then creates the auth account and sets
-// the password — no password is collected here (there is no auth user yet).
+// Direct student registration. Creates a real auth account immediately —
+// no admin approval needed for students. The role defaults to 'student'
+// server-side via the handle_new_user trigger (migration 004); the client
+// cannot choose a role. Username maps to username@umpsa-printing.local so
+// the existing username-based login keeps working.
 export default function Register({ onDone }) {
   const [form, setForm] = useState({
     full_name: '',
     username: '',
-    whatsapp_number: '',
-    recovery_email: '',
+    email: '',
     password: '',
     confirm_password: '',
   })
@@ -32,11 +34,15 @@ export default function Register({ onDone }) {
     else if (!/^[a-zA-Z0-9._-]+$/.test(form.username.trim())) {
       next.username = 'Use letters, numbers, dots, dashes or underscores only.'
     }
-    if (!form.recovery_email.trim()) next.recovery_email = 'Recovery email is required.'
-    else if (!/^\S+@\S+\.\S+$/.test(form.recovery_email.trim())) {
-      next.recovery_email = 'Enter a valid email address.'
+    if (!form.email.trim()) next.email = 'Email is required.'
+    else if (!/^\S+@\S+\.\S+$/.test(form.email.trim())) {
+      next.email = 'Enter a valid email address.'
     }
-    if (form.password && form.password !== form.confirm_password) {
+    if (!form.password) next.password = 'Password is required.'
+    else if (form.password.length < 6) {
+      next.password = 'Password must be at least 6 characters.'
+    }
+    if (form.password !== form.confirm_password) {
       next.confirm_password = 'Passwords do not match.'
     }
     return next
@@ -51,18 +57,32 @@ export default function Register({ onDone }) {
     if (Object.keys(next).length > 0) return
 
     setBusy(true)
-    const { error } = await supabase.from('registration_requests').insert({
-      username: form.username.toLowerCase(),
-      full_name: form.full_name,
-      whatsapp_number: form.whatsapp_number,
-      recovery_email: form.recovery_email,
+    const { data, error } = await supabase.auth.signUp({
+      email: usernameToEmail(form.username),
+      password: form.password,
+      options: {
+        email: form.email,
+        data: {
+          username: form.username.toLowerCase(),
+          full_name: form.full_name,
+          recovery_email: form.email,
+        },
+      },
     })
     setBusy(false)
-    if (error) setError(error.message)
-    else
-      setMessage(
-        'Request sent. An administrator will approve your account and set your password.'
+    if (error) {
+      setError(
+        error.message === 'User already registered'
+          ? 'That username is already taken.'
+          : error.message
       )
+      return
+    }
+    if (data?.session) {
+      setMessage('Account created! You are signed in and ready to print.')
+    } else {
+      setMessage('Account created! Check your email to verify your address, then log in.')
+    }
   }
 
   return (
@@ -70,7 +90,7 @@ export default function Register({ onDone }) {
       <form onSubmit={handleSubmit} className="login-card" noValidate>
         <h1>Register</h1>
         <p className="empty-note">
-          Submit a request — an administrator approves accounts before they can sign in.
+          Create your student account — you can start printing right away.
         </p>
 
         <Input
@@ -89,18 +109,11 @@ export default function Register({ onDone }) {
           required
         />
         <Input
-          label="WhatsApp phone number"
-          type="tel"
-          value={form.whatsapp_number}
-          onChange={(e) => set('whatsapp_number', e.target.value)}
-          placeholder="e.g. 60123456789"
-        />
-        <Input
-          label="Recovery email"
+          label="Email"
           type="email"
-          value={form.recovery_email}
-          onChange={(e) => set('recovery_email', e.target.value)}
-          error={errors.recovery_email}
+          value={form.email}
+          onChange={(e) => set('email', e.target.value)}
+          error={errors.email}
           autoComplete="email"
           required
         />
@@ -111,6 +124,7 @@ export default function Register({ onDone }) {
           onChange={(e) => set('password', e.target.value)}
           error={errors.password}
           autoComplete="new-password"
+          required
         />
         <Input
           label="Confirm password"
@@ -119,10 +133,11 @@ export default function Register({ onDone }) {
           onChange={(e) => set('confirm_password', e.target.value)}
           error={errors.confirm_password}
           autoComplete="new-password"
+          required
         />
 
         <Button variant="primary" type="submit" className="button--full" disabled={busy}>
-          {busy ? 'Sending…' : 'Register'}
+          {busy ? 'Creating account…' : 'Register'}
         </Button>
 
         {message && <p className="success-note" role="status">{message}</p>}

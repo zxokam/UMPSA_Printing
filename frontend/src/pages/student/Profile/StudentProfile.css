@@ -20,3 +20,15 @@
 .student-profile__name { margin: 0; font-weight: 600; }
 .student-profile__header + .expandable-card { margin-bottom: var(--space-md); }
 .student-profile__logout { margin-top: var(--space-lg); width: 100%; color: var(--color-danger); border-color: var(--color-danger); background: transparent; }
+
+/* Become a Printing Staff card + Account Mode */
+.student-profile__staff, .student-profile__mode {
+  padding: var(--space-md);
+  margin-bottom: var(--space-md);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-sm);
+}
+.student-profile__staff-title, .student-profile__mode-title { margin: 0; font-weight: 600; gap: var(--space-xs); }
+.student-profile__status { margin: 0; gap: var(--space-xs); font-size: var(--font-size-sm); }
+.student-profile__header + .student-profile__mode { margin-bottom: var(--space-md); }

@@ -7,13 +7,17 @@ import AdminLayout from '../layouts/AdminLayout.jsx'
 import ProtectedRoute from './ProtectedRoute.jsx'
 
 // Route table: picks the layout for the signed-in user's role.
-// (No router library; the app is a small fixed set of role tabs. If real URLs
-// are needed later, swap this for react-router without touching the pages.)
+// Staff-role users can switch between Student and Staff Mode from their
+// profile (active_mode); the layout follows that choice without re-login.
+// Mode switching never grants permissions — RLS stays the enforcement layer.
 export default function AppRoutes({ onRegister, onForgotPassword }) {
   const { profile, loading } = useAuth()
 
   if (loading) return <Loading />
   if (!profile) return <Login onRegister={onRegister} onForgotPassword={onForgotPassword} />
+
+  // Staff in Student Mode see the student UI; admins always see admin.
+  const showStaffView = profile.role === 'staff' && profile.active_mode === 'staff'
 
   switch (profile.role) {
     case 'admin':
@@ -23,10 +27,12 @@ export default function AppRoutes({ onRegister, onForgotPassword }) {
         </ProtectedRoute>
       )
     case 'staff':
-      return (
+      return showStaffView ? (
         <ProtectedRoute allowedRoles={['staff']}>
           <StaffLayout />
         </ProtectedRoute>
+      ) : (
+        <StudentLayout />
       )
     default:
       return (
