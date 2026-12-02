@@ -236,8 +236,7 @@ export default function AdminUsers() {
                 )}
               </div>
               <p className="empty-note">
-                Auth account (password) is managed in Supabase Auth:
-                {' '}<code>{user.username}@umpsa-printing.local</code>
+                Auth passwords are managed in Supabase Auth (reset via the user's registered email).
               </p>
             </div>
           </ExpandableCard>

@@ -9,7 +9,9 @@ Run after every major modification; fix errors before moving on:
 
 1. `npm run build` — must succeed; fix all import/resolution errors first.
 2. Check every import path after moving files (page depth differs by role folder).
-3. Auth: login with a username maps to `username@umpsa-printing.local`; logout works.
+3. Auth: login works with username AND with the real registered email;
+   logout works; password reset sends to the real email and the reset page
+   (App handles `#...type=recovery`) sets a new password.
 4. Roles: student → StudentLayout, staff → StaffLayout (faculty/personal by station_type),
    admin → AdminLayout (Main, Location, Users, Profile).
 5. Student flow: location carousel → providers → pickup image (fullscreen, aspect ratio kept)

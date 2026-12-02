@@ -157,9 +157,7 @@ export default function StudentProfile() {
 
       <ExpandableCard header={<span className="row"><KeyRound size={16} /> Change password</span>}>
         <p className="empty-note">
-          Passwords are managed by Supabase Auth. Use "Forgot password?" on the login screen,
-          or ask an administrator to send you a reset link
-          ({profile?.username}@umpsa-printing.local).
+          Passwords are managed by Supabase Auth. Use "Forgot password?" on the login screen — a reset email is sent to your registered email address.
         </p>
       </ExpandableCard>
 

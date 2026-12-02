@@ -1,13 +1,14 @@
 import { useState } from 'react'
 import { supabase } from '../../../services/supabase.js'
-import { usernameToEmail } from '../Login/loginEmail.js'
+import { resolveLoginEmail } from '../../../services/loginResolver.js'
 import Button from '../../../components/Button/Button.jsx'
 import Input from '../../../components/Input/Input.jsx'
 import './ForgotPassword.css'
 
-// Password recovery: sends a Supabase reset email to the mapped address.
+// Password recovery: resolves a username (or email) to the REAL registered
+// email via the secure RPC, then sends the Supabase reset email there.
 export default function ForgotPassword({ onDone }) {
-  const [username, setUsername] = useState('')
+  const [identifier, setIdentifier] = useState('')
   const [message, setMessage] = useState('')
   const [error, setError] = useState('')
   const [busy, setBusy] = useState(false)
@@ -17,10 +18,16 @@ export default function ForgotPassword({ onDone }) {
     setError('')
     setMessage('')
     setBusy(true)
-    const { error } = await supabase.auth.resetPasswordForEmail(usernameToEmail(username))
+    const email = await resolveLoginEmail(identifier)
+    if (!email) {
+      setBusy(false)
+      setError('No account found for that username or email.')
+      return
+    }
+    const { error } = await supabase.auth.resetPasswordForEmail(email)
     setBusy(false)
-    if (error) setError('Could not send a reset email for that username.')
-    else setMessage('Reset email sent. Check your email inbox.')
+    if (error) setError('Could not send a reset email. Please try again.')
+    else setMessage(`Reset email sent to ${email.replace(/^(.{3}).*(@.*)$/, '$1***$2')}. Check your inbox.`)
   }
 
   return (
@@ -28,9 +35,9 @@ export default function ForgotPassword({ onDone }) {
       <form onSubmit={handleSubmit} className="login-card">
         <h1>Forgot password</h1>
         <Input
-          label="Username"
-          value={username}
-          onChange={(e) => setUsername(e.target.value)}
+          label="Username or email"
+          value={identifier}
+          onChange={(e) => setIdentifier(e.target.value)}
           autoComplete="username"
           required
         />

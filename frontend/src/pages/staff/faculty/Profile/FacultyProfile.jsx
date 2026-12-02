@@ -100,8 +100,7 @@ export default function FacultyProfile() {
 
       <ExpandableCard header={<span className="row"><KeyRound size={16} /> Change password</span>}>
         <p className="empty-note">
-          Use "Forgot password?" on the login screen or ask an administrator to send a reset
-          to {profile?.username}@umpsa-printing.local.
+          Use "Forgot password?" on the login screen — a reset email is sent to your registered email address.
         </p>
       </ExpandableCard>
 

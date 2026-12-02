@@ -1,6 +1,5 @@
 import { useState } from 'react'
 import { supabase } from '../../../services/supabase.js'
-import { usernameToEmail } from '../Login/loginEmail.js'
 import Button from '../../../components/Button/Button.jsx'
 import Input from '../../../components/Input/Input.jsx'
 import './Register.css'
@@ -8,8 +7,8 @@ import './Register.css'
 // Direct student registration. Creates a real auth account immediately —
 // no admin approval needed for students. The role defaults to 'student'
 // server-side via the handle_new_user trigger (migration 004); the client
-// cannot choose a role. Username maps to username@umpsa-printing.local so
-// the existing username-based login keeps working.
+// cannot choose a role. The username is stored separately from the auth
+// email; login accepts username or email.
 export default function Register({ onDone }) {
   const [form, setForm] = useState({
     full_name: '',
@@ -58,14 +57,14 @@ export default function Register({ onDone }) {
 
     setBusy(true)
     const { data, error } = await supabase.auth.signUp({
-      email: usernameToEmail(form.username),
+      // The real email the user entered is the auth identity — no synthetic
+      // local domain. Username is stored separately in profile metadata.
+      email: form.email,
       password: form.password,
       options: {
-        email: form.email,
         data: {
           username: form.username.toLowerCase(),
           full_name: form.full_name,
-          recovery_email: form.email,
         },
       },
     })

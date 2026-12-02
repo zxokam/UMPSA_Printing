@@ -10,7 +10,7 @@ Authoritative source: `database/supabase/migrations/` (edit only there;
 | Column | Type | Notes |
 |---|---|---|
 | `id` | uuid PK | references `auth.users(id)` on delete cascade |
-| `username` | text unique | login name; maps to `<username>@umpsa-printing.local` auth email |
+| `username` | text unique | login name; resolved to the auth email securely via `resolve_login_email` (never a synthetic domain) |
 | `password_updated_at` | timestamptz | |
 | `role` | text | `student` \| `staff` \| `admin`, default `student` |
 | `full_name` | text | |

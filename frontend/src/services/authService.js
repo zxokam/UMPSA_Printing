@@ -1,14 +1,18 @@
 import { supabase } from './supabase.js'
-import { usernameToEmail } from '../pages/auth/Login/loginEmail.js'
+import { resolveLoginEmail } from './loginResolver.js'
 
-// Username-and-password sign in: the username maps to the account email
-// stored by the administrator (username@umpsa-printing.local).
+// Username-and-password sign in. The identifier may be a username OR the
+// real registered email. Usernames are resolved to their auth email through
+// the secure resolve_login_email RPC (migration 005) — the client never
+// constructs or guesses email addresses, and registered emails are not
+// exposed publicly (the RPC returns a single mapped email only).
 
-export async function login({ username, password }) {
-  return supabase.auth.signInWithPassword({
-    email: usernameToEmail(username),
-    password,
-  })
+export async function login({ identifier, password }) {
+  const email = await resolveLoginEmail(identifier)
+  if (!email) {
+    return { error: { message: 'Invalid username or password.' } }
+  }
+  return supabase.auth.signInWithPassword({ email, password })
 }
 
 export async function logout() {

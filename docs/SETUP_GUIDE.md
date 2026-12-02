@@ -65,10 +65,12 @@ npm run preview    # serve the built app locally
 
 ## 5. Accounts
 
-Username-and-password sign in. A username like `ali` maps to the auth email
-`ali@umpsa-printing.local`; create that user in **Supabase Auth** (or have the
-person register via the Register page — admins approve registrations) and set
-the password there. Assign roles (`student` / `staff` / `admin`) in the
+Sign in with a username OR the real registered email. Registration creates a
+real auth account immediately (student role, no approval). Passwords are
+managed by Supabase Auth; password reset emails go to the registered address.
+Legacy `@umpsa-printing.local` accounts keep working through the resolver
+fallback; admins can run `select public.backfill_recovery_email();` once to
+stamp real emails into profiles. Assign roles (`student` / `staff` / `admin`) in the
 `profiles` table or via Admin → Users. Faculty vs personal staff is
 `printing_stations.station_type`.
 

@@ -5,9 +5,10 @@ import Input from '../../../components/Input/Input.jsx'
 import { assets } from '../../../assets/assets.js'
 import './Login.css'
 
-// Username-and-password sign in (username maps to username@umpsa-printing.local).
+// Sign in with username OR registered email + password. Resolution happens
+// server-side (resolve_login_email RPC); no local email construction.
 export default function Login({ onRegister, onForgotPassword }) {
-  const [username, setUsername] = useState('')
+  const [identifier, setIdentifier] = useState('')
   const [password, setPassword] = useState('')
   const [remember, setRemember] = useState(true)
   const [error, setError] = useState('')
@@ -17,7 +18,7 @@ export default function Login({ onRegister, onForgotPassword }) {
     e.preventDefault()
     setError('')
     setBusy(true)
-    const { error } = await login({ username, password })
+    const { error } = await login({ identifier, password })
     setBusy(false)
     if (error) setError('Invalid username or password.')
   }
@@ -30,9 +31,9 @@ export default function Login({ onRegister, onForgotPassword }) {
         </div>
 
         <Input
-          label="Username"
-          value={username}
-          onChange={(e) => setUsername(e.target.value)}
+          label="Username or email"
+          value={identifier}
+          onChange={(e) => setIdentifier(e.target.value)}
           autoComplete="username"
           required
         />

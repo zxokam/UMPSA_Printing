@@ -45,8 +45,7 @@ export default function AdminProfile() {
 
       <ExpandableCard header={<span className="row"><KeyRound size={16} /> Change password</span>}>
         <p className="empty-note">
-          Passwords are managed in Supabase Auth. Send a reset email from Supabase Studio to{' '}
-          <code>{profile?.username}@umpsa-printing.local</code>.
+          Passwords are managed in Supabase Auth. Send a reset email from Supabase Studio to the account's registered email address.
         </p>
       </ExpandableCard>
 

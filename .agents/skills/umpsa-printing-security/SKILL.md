@@ -5,8 +5,10 @@ description: "UMPSA Printing security rules. Use when touching auth, roles, RLS,
 
 # UMPSA Printing Security Rules
 
-- Username-and-password login: username `ali` maps to auth email
-  `ali@umpsa-printing.local`; passwords are set by admins in Supabase Auth.
+- Username-and-password login: users sign in with their username OR their
+  real registered email. Usernames resolve to auth emails only through the
+  `resolve_login_email` RPC (migration 005) — never construct emails
+  client-side; the synthetic `@umpsa-printing.local` domain is retired.
 - Frontend route guards (`routes/ProtectedRoute.jsx`) are convenience only — real
   authorization must always be enforced by RLS policies; never weaken RLS for
   development convenience.
